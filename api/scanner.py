@@ -302,12 +302,56 @@ def parse_adprotocols_json(content: str) -> dict:
 # Individual file checks
 # ---------------------------------------------------------------------------
 
+def _looks_like_ads_txt(content: str) -> bool:
+    """Heuristic: does content look like a real ads.txt file?"""
+    lines = [ln.strip() for ln in content.splitlines() if ln.strip() and not ln.startswith("#")]
+    if not lines:
+        return False
+    # ads.txt lines look like: domain.com, account-id, DIRECT|RESELLER
+    matches = 0
+    for line in lines[:20]:  # Check first 20 data lines
+        parts = [p.strip() for p in line.split(",")]
+        if len(parts) >= 3 and parts[2].upper() in ("DIRECT", "RESELLER"):
+            matches += 1
+    return matches >= 1
+
+
+def _looks_like_adprotocols_txt(content: str) -> bool:
+    """Heuristic: does content look like a real adprotocols.txt file?"""
+    has_header = any(
+        line.strip().startswith(prefix)
+        for line in content.splitlines()
+        for prefix in ("entity=", "type=", "domain=")
+    )
+    if has_header:
+        return True
+    # Check for protocol declaration lines (known protocol IDs)
+    known = {"adcp", "aamp", "artf", "openrtb", "opendirect", "vast", "mcp", "a2a", "openadtrace", "ads_txt", "sellers_json", "deals_api", "adcom"}
+    for line in content.splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            first_field = line.split(",")[0].strip().lower()
+            if first_field in known:
+                return True
+    return False
+
+
+def _looks_like_json(content: str) -> bool:
+    """Check if content is valid JSON."""
+    try:
+        json.loads(content)
+        return True
+    except (json.JSONDecodeError, ValueError):
+        return False
+
+
 def check_ads_txt(domain: str, timeout: int = 5) -> dict:
     """Check for /ads.txt and count non-comment, non-empty lines."""
     url = f"https://{domain}/ads.txt"
     resp = check_url(url, timeout=timeout)
-    info: dict = {"found": resp["found"], "url": url}
-    if resp["found"] and resp["content"]:
+    info: dict = {"found": False, "url": url}
+    if resp["found"] and resp["content"] and _looks_like_ads_txt(resp["content"]):
+        info["found"] = True
         lines = [
             ln for ln in resp["content"].splitlines()
             if ln.strip() and not ln.strip().startswith("#")
@@ -320,30 +364,34 @@ def check_sellers_json(domain: str, timeout: int = 5) -> dict:
     """Check for /sellers.json and count sellers entries."""
     url = f"https://{domain}/sellers.json"
     resp = check_url(url, timeout=timeout)
-    info: dict = {"found": resp["found"], "url": url}
-    if resp["found"] and resp["content"]:
+    info: dict = {"found": False, "url": url}
+    if resp["found"] and resp["content"] and _looks_like_json(resp["content"]):
         try:
             data = json.loads(resp["content"])
-            sellers = data.get("sellers", [])
-            if isinstance(sellers, list):
-                info["sellers"] = len(sellers)
+            if isinstance(data, dict) and "sellers" in data:
+                info["found"] = True
+                sellers = data.get("sellers", [])
+                if isinstance(sellers, list):
+                    info["sellers"] = len(sellers)
         except (json.JSONDecodeError, ValueError):
             pass
     return info
 
 
 def check_app_ads_txt(domain: str, timeout: int = 5) -> dict:
-    """Check for /app-ads.txt existence."""
+    """Check for /app-ads.txt existence (must look like ads.txt)."""
     url = f"https://{domain}/app-ads.txt"
     resp = check_url(url, timeout=timeout)
-    return {"found": resp["found"], "url": url}
+    found = resp["found"] and resp["content"] and _looks_like_ads_txt(resp["content"])
+    return {"found": bool(found), "url": url}
 
 
 def check_adagents_json(domain: str, timeout: int = 5) -> dict:
     """Check for /.well-known/adagents.json (ADCP discovery)."""
     url = f"https://{domain}/.well-known/adagents.json"
     resp = check_url(url, timeout=timeout)
-    return {"found": resp["found"], "url": url}
+    found = resp["found"] and resp["content"] and _looks_like_json(resp["content"])
+    return {"found": bool(found), "url": url}
 
 
 # ---------------------------------------------------------------------------
@@ -360,12 +408,22 @@ def scan_domain(domain: str, timeout: int = 5) -> dict:
     # -- 1. Try adprotocols.txt -----------------------------------------------
     txt_url = f"https://{domain}/.well-known/adprotocols.txt"
     txt_resp = check_url(txt_url, timeout=timeout)
-    txt_check: dict = {"found": txt_resp["found"], "url": txt_url}
+    txt_valid = (
+        txt_resp["found"]
+        and txt_resp["content"]
+        and _looks_like_adprotocols_txt(txt_resp["content"])
+    )
+    txt_check: dict = {"found": txt_valid, "url": txt_url}
 
     # -- 2. Try adprotocols.json ----------------------------------------------
     json_url = f"https://{domain}/.well-known/adprotocols.json"
     json_resp = check_url(json_url, timeout=timeout)
-    json_check: dict = {"found": json_resp["found"], "url": json_url}
+    json_valid = (
+        json_resp["found"]
+        and json_resp["content"]
+        and _looks_like_json(json_resp["content"])
+    )
+    json_check: dict = {"found": json_valid, "url": json_url}
 
     # -- 3. Parse whichever source was found ----------------------------------
     parsed: dict = {
@@ -377,10 +435,10 @@ def scan_domain(domain: str, timeout: int = 5) -> dict:
     }
     source: Optional[str] = None
 
-    if txt_resp["found"] and txt_resp["content"]:
+    if txt_valid and txt_resp["content"]:
         parsed = parse_adprotocols_txt(txt_resp["content"])
         source = "txt"
-    elif json_resp["found"] and json_resp["content"]:
+    elif json_valid and json_resp["content"]:
         parsed = parse_adprotocols_json(json_resp["content"])
         source = "json"
 
@@ -392,8 +450,8 @@ def scan_domain(domain: str, timeout: int = 5) -> dict:
 
     # -- 5. Determine overall reachability ------------------------------------
     reachable = any([
-        txt_resp["found"],
-        json_resp["found"],
+        txt_valid,
+        json_valid,
         ads_txt_info["found"],
         sellers_json_info["found"],
         app_ads_txt_info["found"],
