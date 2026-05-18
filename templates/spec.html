@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>adprotocols.txt Specification — Draft v0.1</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .spec-body {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: #1a1a2e;
+            line-height: 1.7;
+        }
+        .spec-body h1 {
+            font-size: 2rem;
+            margin-bottom: 0.25em;
+            color: #0f0f23;
+        }
+        .spec-body .draft-badge {
+            display: inline-block;
+            background: #ff6b35;
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 1.5em;
+        }
+        .spec-body h2 {
+            font-size: 1.4rem;
+            margin-top: 2.5em;
+            margin-bottom: 0.5em;
+            padding-bottom: 0.3em;
+            border-bottom: 2px solid #e8e8f0;
+            color: #0f0f23;
+        }
+        .spec-body h3 {
+            font-size: 1.1rem;
+            margin-top: 1.8em;
+            margin-bottom: 0.4em;
+            color: #2d2d5e;
+        }
+        .spec-body p {
+            margin: 0.8em 0;
+        }
+        .spec-body code {
+            background: #f0f0f8;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.9em;
+            font-family: "SF Mono", "Fira Code", "Fira Mono", Menlo, Consolas, monospace;
+        }
+        .spec-body pre {
+            background: #1a1a2e;
+            color: #e8e8f0;
+            padding: 20px 24px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            margin: 1.2em 0;
+        }
+        .spec-body pre code {
+            background: none;
+            padding: 0;
+            color: inherit;
+        }
+        .spec-body table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.2em 0;
+            font-size: 0.92rem;
+        }
+        .spec-body th, .spec-body td {
+            text-align: left;
+            padding: 10px 14px;
+            border: 1px solid #ddd;
+        }
+        .spec-body th {
+            background: #f5f5fa;
+            font-weight: 600;
+            color: #2d2d5e;
+        }
+        .spec-body tr:nth-child(even) td {
+            background: #fafafe;
+        }
+        .spec-body ul, .spec-body ol {
+            padding-left: 1.5em;
+            margin: 0.8em 0;
+        }
+        .spec-body li {
+            margin: 0.4em 0;
+        }
+        .spec-body .back-link {
+            display: inline-block;
+            margin-top: 2em;
+            padding: 10px 20px;
+            background: #0f0f23;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .spec-body .back-link:hover {
+            background: #2d2d5e;
+        }
+        .spec-body .toc {
+            background: #f5f5fa;
+            border: 1px solid #e0e0ec;
+            border-radius: 8px;
+            padding: 20px 28px;
+            margin: 2em 0;
+        }
+        .spec-body .toc h3 {
+            margin-top: 0;
+            font-size: 1rem;
+        }
+        .spec-body .toc ol {
+            margin: 0.5em 0 0;
+            padding-left: 1.2em;
+        }
+        .spec-body .toc li {
+            margin: 0.3em 0;
+        }
+        .spec-body .toc a {
+            color: #2d2d5e;
+            text-decoration: none;
+        }
+        .spec-body .toc a:hover {
+            text-decoration: underline;
+        }
+        .spec-body .note {
+            background: #fffbe6;
+            border-left: 4px solid #ffcc00;
+            padding: 14px 18px;
+            margin: 1.2em 0;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.92rem;
+        }
+    </style>
+</head>
+<body>
+<div class="spec-body">
+
+    <h1>adprotocols.txt Specification</h1>
+    <span class="draft-badge">Draft v0.1</span>
+
+    <p>
+        This document defines the <strong>adprotocols.txt</strong> file format,
+        a machine-readable declaration of advertising protocol capabilities
+        hosted by any entity in the digital advertising ecosystem.
+    </p>
+
+    <div class="toc">
+        <h3>Table of Contents</h3>
+        <ol>
+            <li><a href="#what">What is adprotocols.txt?</a></li>
+            <li><a href="#why">Why it matters</a></li>
+            <li><a href="#file-location">File location</a></li>
+            <li><a href="#file-format">File format</a></li>
+            <li><a href="#header-fields">Header fields</a></li>
+            <li><a href="#protocol-declarations">Protocol declaration fields</a></li>
+            <li><a href="#protocol-identifiers">Allowed protocol identifiers</a></li>
+            <li><a href="#entity-types">Allowed entity types</a></li>
+            <li><a href="#json-version">Machine-readable JSON version</a></li>
+            <li><a href="#security">Security considerations</a></li>
+            <li><a href="#relationship">Relationship to ads.txt, sellers.json, adagents.json</a></li>
+            <li><a href="#implementation">How to implement</a></li>
+        </ol>
+    </div>
+
+    <!-- Section 1 -->
+    <h2 id="what">1. What is adprotocols.txt?</h2>
+    <p>
+        <code>adprotocols.txt</code> is a plain-text file that an advertising entity
+        publishes at a well-known URL on its domain. It declares which advertising
+        protocols the entity supports, including the protocol version, the entity's
+        role, optional API endpoints, and the current deployment status.
+    </p>
+    <p>
+        It is analogous to <code>ads.txt</code> (which declares authorized sellers)
+        but focuses on <strong>protocol capabilities</strong> rather than seller
+        authorization. Any crawler, AI agent, or integration partner can fetch this
+        file and immediately understand what protocols a given domain speaks.
+    </p>
+
+    <!-- Section 2 -->
+    <h2 id="why">2. Why it matters</h2>
+    <ul>
+        <li>
+            <strong>Agent discovery:</strong> AI agents can look up any domain and
+            know exactly which protocols to use for communication, negotiation,
+            and transaction.
+        </li>
+        <li>
+            <strong>Crawlable directory:</strong> Build a real-time, decentralized
+            directory of protocol capabilities across the entire advertising industry
+            without relying on a central registry.
+        </li>
+        <li>
+            <strong>Network effect:</strong> Every new adopter makes the directory
+            more complete and more valuable for everyone.
+        </li>
+        <li>
+            <strong>Protocol-neutral:</strong> The format does not favor any single
+            protocol. It benefits ADCP, AAMP, ARTF, OpenRTB, and every other standard
+            equally.
+        </li>
+        <li>
+            <strong>Interoperability:</strong> Partners can programmatically determine
+            compatibility before attempting integration.
+        </li>
+    </ul>
+
+    <!-- Section 3 -->
+    <h2 id="file-location">3. File location</h2>
+    <p>The file MUST be served at:</p>
+    <pre><code>https://{domain}/.well-known/adprotocols.txt</code></pre>
+    <p>Requirements:</p>
+    <ul>
+        <li>MUST be served over HTTPS.</li>
+        <li>MUST return HTTP status <code>200 OK</code>.</li>
+        <li>Content-Type SHOULD be <code>text/plain; charset=utf-8</code>.</li>
+        <li>The file MUST be publicly accessible without authentication.</li>
+        <li>Maximum file size: 64 KB.</li>
+    </ul>
+
+    <!-- Section 4 -->
+    <h2 id="file-format">4. File format</h2>
+    <p>The file consists of two sections: <strong>header fields</strong> and <strong>protocol declarations</strong>.</p>
+
+    <h3>4.1 Complete example</h3>
+    <pre><code># adprotocols.txt — ExamplePub Inc.
+# Generated: 2025-01-15
+
+entity=ExamplePub Inc.
+type=publisher
+domain=examplepub.com
+seller_id=pub-12345
+
+adcp, 1.0, seller, https://adcp.examplepub.com/v1, active
+aamp, 1.0, seller, https://aamp.examplepub.com/v1, active
+openrtb, 2.6, seller, , active
+artf, 1.0, seller, , testing
+vast, 4.3, seller, , active
+openadtrace, 0.1.0, participant, https://traces.examplepub.com/ingest, active
+mcp, 1.0, server, https://mcp.examplepub.com, active</code></pre>
+
+    <h3>4.2 Syntax rules</h3>
+    <ul>
+        <li>Lines beginning with <code>#</code> are comments and MUST be ignored by parsers.</li>
+        <li>Blank lines are allowed and MUST be ignored.</li>
+        <li>Header fields use the format <code>key=value</code> (no spaces around <code>=</code>).</li>
+        <li>Protocol declarations are comma-separated values (CSV), with fields trimmed of whitespace.</li>
+        <li>The file encoding MUST be UTF-8.</li>
+    </ul>
+
+    <!-- Section 5 -->
+    <h2 id="header-fields">5. Header fields</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Field</th>
+                <th>Required</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>entity</code></td>
+                <td>REQUIRED</td>
+                <td>The legal or commonly known name of the entity (e.g., <code>ExamplePub Inc.</code>).</td>
+            </tr>
+            <tr>
+                <td><code>type</code></td>
+                <td>REQUIRED</td>
+                <td>The entity type. See <a href="#entity-types">Section 8</a> for allowed values.</td>
+            </tr>
+            <tr>
+                <td><code>domain</code></td>
+                <td>REQUIRED</td>
+                <td>The canonical domain for this entity (e.g., <code>examplepub.com</code>). MUST match the domain hosting the file.</td>
+            </tr>
+            <tr>
+                <td><code>seller_id</code></td>
+                <td>OPTIONAL</td>
+                <td>A unique seller or account identifier, typically matching the entity's ads.txt or sellers.json ID.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Section 6 -->
+    <h2 id="protocol-declarations">6. Protocol declaration fields</h2>
+    <p>Each protocol declaration line has five comma-separated fields:</p>
+    <pre><code>{protocol}, {version}, {role}, {endpoint}, {status}</code></pre>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Position</th>
+                <th>Field</th>
+                <th>Required</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>1</td>
+                <td><code>protocol</code></td>
+                <td>REQUIRED</td>
+                <td>The protocol identifier. See <a href="#protocol-identifiers">Section 7</a> for the full list.</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td><code>version</code></td>
+                <td>REQUIRED</td>
+                <td>The protocol version supported (e.g., <code>1.0</code>, <code>2.6</code>, <code>0.1.0</code>).</td>
+            </tr>
+            <tr>
+                <td>3</td>
+                <td><code>role</code></td>
+                <td>REQUIRED</td>
+                <td>The entity's role for this protocol. Common values: <code>buyer</code>, <code>seller</code>, <code>intermediary</code>, <code>server</code>, <code>client</code>, <code>participant</code>, <code>provider</code>, <code>observer</code>.</td>
+            </tr>
+            <tr>
+                <td>4</td>
+                <td><code>endpoint</code></td>
+                <td>OPTIONAL</td>
+                <td>The URL of the API endpoint for this protocol. If omitted, leave the field empty (the comma delimiters must still be present).</td>
+            </tr>
+            <tr>
+                <td>5</td>
+                <td><code>status</code></td>
+                <td>REQUIRED</td>
+                <td>Deployment status. Allowed values: <code>active</code>, <code>testing</code>, <code>deprecated</code>, <code>planned</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="note">
+        <strong>Note:</strong> When the <code>endpoint</code> field is omitted, the line still requires four commas so that parsers can unambiguously identify each field by position. Example: <code>openrtb, 2.6, seller, , active</code>
+    </div>
+
+    <!-- Section 7 -->
+    <h2 id="protocol-identifiers">7. Allowed protocol identifiers</h2>
+    <p>The following identifiers are recognized in this draft. Custom identifiers may be used with an <code>x-</code> prefix.</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Identifier</th>
+                <th>Full Name</th>
+                <th>Maintainer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td><code>adcp</code></td><td>Ad Context Protocol</td><td>AgenticAdvertising.org</td></tr>
+            <tr><td><code>aamp</code></td><td>Agentic Advertising Management Protocols</td><td>IAB Tech Lab</td></tr>
+            <tr><td><code>artf</code></td><td>Agentic Real-Time Bidding Framework</td><td>IAB Tech Lab</td></tr>
+            <tr><td><code>openrtb</code></td><td>OpenRTB</td><td>IAB Tech Lab</td></tr>
+            <tr><td><code>opendirect</code></td><td>OpenDirect</td><td>IAB Tech Lab</td></tr>
+            <tr><td><code>deals</code></td><td>Deals API</td><td>IAB Tech Lab</td></tr>
+            <tr><td><code>adcom</code></td><td>AdCOM (Advertising Common Object Model)</td><td>IAB Tech Lab</td></tr>
+            <tr><td><code>vast</code></td><td>Video Ad Serving Template</td><td>IAB Tech Lab</td></tr>
+            <tr><td><code>vmap</code></td><td>Video Multiple Ad Playlist</td><td>IAB Tech Lab</td></tr>
+            <tr><td><code>mcp</code></td><td>Model Context Protocol</td><td>Anthropic</td></tr>
+            <tr><td><code>a2a</code></td><td>Agent-to-Agent Protocol</td><td>Google</td></tr>
+            <tr><td><code>openadtrace</code></td><td>Open Ad Trace</td><td>OpenAdTrace.org</td></tr>
+            <tr><td><code>ads_txt</code></td><td>Authorized Digital Sellers</td><td>IAB Tech Lab</td></tr>
+            <tr><td><code>sellers_json</code></td><td>Sellers.json</td><td>IAB Tech Lab</td></tr>
+            <tr><td><code>app_ads_txt</code></td><td>App Authorized Digital Sellers</td><td>IAB Tech Lab</td></tr>
+            <tr><td><code>adagents</code></td><td>ADCP Agent Discovery</td><td>AgenticAdvertising.org</td></tr>
+        </tbody>
+    </table>
+    <p>
+        Custom or experimental protocols SHOULD use the <code>x-</code> prefix
+        (e.g., <code>x-myprotocol</code>) to avoid collisions with future standardized identifiers.
+    </p>
+
+    <!-- Section 8 -->
+    <h2 id="entity-types">8. Allowed entity types</h2>
+    <p>The <code>type</code> header field MUST be one of the following values:</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Value</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td><code>publisher</code></td><td>A content publisher or media owner that sells ad inventory.</td></tr>
+            <tr><td><code>ssp</code></td><td>A supply-side platform.</td></tr>
+            <tr><td><code>dsp</code></td><td>A demand-side platform.</td></tr>
+            <tr><td><code>exchange</code></td><td>An ad exchange.</td></tr>
+            <tr><td><code>network</code></td><td>An advertising network.</td></tr>
+            <tr><td><code>agency</code></td><td>A media buying agency or trading desk.</td></tr>
+            <tr><td><code>brand</code></td><td>An advertiser or brand.</td></tr>
+            <tr><td><code>verification</code></td><td>A measurement, verification, or auditing provider.</td></tr>
+            <tr><td><code>data</code></td><td>A data provider or data management platform.</td></tr>
+            <tr><td><code>tech</code></td><td>An advertising technology vendor not covered by other types.</td></tr>
+            <tr><td><code>other</code></td><td>Any entity not fitting the above categories.</td></tr>
+        </tbody>
+    </table>
+
+    <!-- Section 9 -->
+    <h2 id="json-version">9. Machine-readable JSON version</h2>
+    <p>
+        An equivalent JSON representation MAY be served at:
+    </p>
+    <pre><code>https://{domain}/.well-known/adprotocols.json</code></pre>
+    <p>The JSON format is:</p>
+    <pre><code>{
+  "version": "0.1",
+  "entity": "ExamplePub Inc.",
+  "type": "publisher",
+  "domain": "examplepub.com",
+  "seller_id": "pub-12345",
+  "protocols": [
+    {
+      "protocol": "adcp",
+      "version": "1.0",
+      "role": "seller",
+      "endpoint": "https://adcp.examplepub.com/v1",
+      "status": "active"
+    },
+    {
+      "protocol": "openrtb",
+      "version": "2.6",
+      "role": "seller",
+      "endpoint": null,
+      "status": "active"
+    },
+    {
+      "protocol": "artf",
+      "version": "1.0",
+      "role": "seller",
+      "endpoint": null,
+      "status": "testing"
+    }
+  ]
+}</code></pre>
+    <p>Requirements for the JSON version:</p>
+    <ul>
+        <li>Content-Type MUST be <code>application/json; charset=utf-8</code>.</li>
+        <li>The <code>version</code> field at the root level indicates the spec version (currently <code>"0.1"</code>).</li>
+        <li>The <code>endpoint</code> field MUST be <code>null</code> (not an empty string) when no endpoint is provided.</li>
+        <li>The JSON version is OPTIONAL. If both <code>.txt</code> and <code>.json</code> are present, the <code>.txt</code> version is considered authoritative.</li>
+    </ul>
+
+    <!-- Section 10 -->
+    <h2 id="security">10. Security considerations</h2>
+    <ul>
+        <li>
+            <strong>HTTPS required:</strong> The file MUST be served over HTTPS to prevent
+            tampering or man-in-the-middle injection of false protocol declarations.
+        </li>
+        <li>
+            <strong>Domain verification:</strong> The <code>domain</code> header field MUST match
+            the domain hosting the file. Crawlers SHOULD reject files where this does not match.
+        </li>
+        <li>
+            <strong>No secrets in endpoints:</strong> Endpoint URLs declared in adprotocols.txt are
+            public discovery URLs. They MUST NOT contain API keys, tokens, or other credentials.
+        </li>
+        <li>
+            <strong>Rate limiting:</strong> Entities hosting adprotocols.txt SHOULD implement
+            rate limiting to prevent abuse from excessive crawling.
+        </li>
+        <li>
+            <strong>Cache headers:</strong> Servers SHOULD set appropriate <code>Cache-Control</code>
+            headers. A <code>max-age</code> of 3600 (one hour) to 86400 (one day) is recommended.
+        </li>
+        <li>
+            <strong>No executable content:</strong> Parsers MUST treat the file as plain data.
+            No field value should ever be executed as code.
+        </li>
+        <li>
+            <strong>Input validation:</strong> Consumers MUST validate all fields before use.
+            Invalid or unexpected values SHOULD be ignored rather than causing parser failures.
+        </li>
+    </ul>
+
+    <!-- Section 11 -->
+    <h2 id="relationship">11. Relationship to ads.txt, sellers.json, adagents.json</h2>
+    <p>
+        <code>adprotocols.txt</code> complements existing advertising standards rather than replacing them:
+    </p>
+    <table>
+        <thead>
+            <tr>
+                <th>Standard</th>
+                <th>Purpose</th>
+                <th>Relationship to adprotocols.txt</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>ads.txt</code></td>
+                <td>Declares which entities are authorized to sell a publisher's inventory.</td>
+                <td>adprotocols.txt declares <em>what protocols</em> an entity supports. An entity may declare <code>ads_txt</code> as a supported protocol in adprotocols.txt, and separately publish a traditional <code>/ads.txt</code> file.</td>
+            </tr>
+            <tr>
+                <td><code>sellers.json</code></td>
+                <td>Provides transparency about the entities behind seller accounts in programmatic advertising.</td>
+                <td>The <code>seller_id</code> in adprotocols.txt can reference the same ID found in a sellers.json file, linking protocol capabilities to seller identity.</td>
+            </tr>
+            <tr>
+                <td><code>app-ads.txt</code></td>
+                <td>The mobile app equivalent of ads.txt.</td>
+                <td>adprotocols.txt is domain-level and covers both web and app contexts. Entities can declare <code>app_ads_txt</code> as a supported protocol.</td>
+            </tr>
+            <tr>
+                <td><code>adagents.json</code></td>
+                <td>ADCP agent discovery — describes AI agents available at a domain.</td>
+                <td>adprotocols.txt provides a higher-level summary of protocol support. If an entity supports ADCP, crawlers can then look for <code>adagents.json</code> for detailed agent capabilities.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Section 12 -->
+    <h2 id="implementation">12. How to implement</h2>
+
+    <h3>12.1 For publishers and ad-tech companies</h3>
+    <ol>
+        <li>Create a plain-text file following the format described in <a href="#file-format">Section 4</a>.</li>
+        <li>List every advertising protocol your platform currently supports.</li>
+        <li>Host the file at <code>https://yourdomain.com/.well-known/adprotocols.txt</code>.</li>
+        <li>Optionally, also serve the JSON version at <code>/.well-known/adprotocols.json</code>.</li>
+        <li>Set appropriate cache headers (e.g., <code>Cache-Control: public, max-age=3600</code>).</li>
+        <li>Update the file whenever you add, remove, or change protocol support.</li>
+    </ol>
+
+    <h3>12.2 For crawlers and consumers</h3>
+    <ol>
+        <li>Fetch <code>https://{domain}/.well-known/adprotocols.txt</code> (fall back to <code>.json</code> if unavailable).</li>
+        <li>Parse header fields by splitting on <code>=</code> (first occurrence only).</li>
+        <li>Parse protocol lines by splitting on <code>,</code> and trimming whitespace from each field.</li>
+        <li>Validate that the <code>domain</code> header matches the fetched domain.</li>
+        <li>Treat empty endpoint fields as <code>null</code> / not provided.</li>
+        <li>Ignore unrecognized header fields and protocol identifiers gracefully.</li>
+        <li>Respect <code>Cache-Control</code> and <code>Retry-After</code> headers.</li>
+        <li>Implement a reasonable timeout (5 seconds recommended) and retry strategy.</li>
+    </ol>
+
+    <h3>12.3 Validation checklist</h3>
+    <ul>
+        <li>File is served at the correct well-known path.</li>
+        <li>File is served over HTTPS with status 200.</li>
+        <li>All three required header fields (<code>entity</code>, <code>type</code>, <code>domain</code>) are present.</li>
+        <li>At least one protocol declaration line is present.</li>
+        <li>Each protocol line has exactly five comma-separated fields.</li>
+        <li>All <code>status</code> values are one of: <code>active</code>, <code>testing</code>, <code>deprecated</code>, <code>planned</code>.</li>
+        <li>The <code>type</code> value matches one of the <a href="#entity-types">allowed entity types</a>.</li>
+    </ul>
+
+    <p>
+        You can verify your implementation using the scanner at
+        <a href="https://advertisingprotocols.com">advertisingprotocols.com</a>.
+    </p>
+
+    <br>
+    <a href="/" class="back-link">Back to advertisingprotocols.com</a>
+
+</div>
+</body>
+</html>

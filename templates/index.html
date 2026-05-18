@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>advertisingprotocols.com — Universal Advertising Protocol Checker</title>
+    <meta name="description" content="Enter any domain to instantly see what advertising protocols it supports. Checks adprotocols.txt, ads.txt, sellers.json, app-ads.txt, adagents.json, and more.">
+    <meta name="keywords" content="adprotocols.txt, ads.txt, sellers.json, app-ads.txt, adagents.json, advertising protocols, adtech, programmatic advertising">
+    <meta property="og:title" content="advertisingprotocols.com — Universal Advertising Protocol Checker">
+    <meta property="og:description" content="Enter any domain. See what advertising protocols they support. Instantly.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://advertisingprotocols.com">
+    <link rel="canonical" href="https://advertisingprotocols.com">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <!-- NAV -->
+    <nav class="nav">
+        <div class="nav-inner container">
+            <a href="/" class="nav-brand">advertisingprotocols<span class="nav-tld">.com</span></a>
+            <div class="nav-links">
+                <a href="#what-is">About</a>
+                <a href="#how-to">Add Support</a>
+                <a href="#directory">Protocols</a>
+                <a href="https://github.com/anthropics/advertisingprotocols" target="_blank" rel="noopener">GitHub</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero" id="hero">
+        <div class="container">
+            <h1 class="hero-title">advertisingprotocols<span class="hero-tld">.com</span></h1>
+            <p class="hero-subtitle">The universal protocol checker for advertising technology</p>
+            <p class="hero-tagline">Enter any domain. See what protocols they support. Instantly.</p>
+
+            <form class="search-form" id="search-form" autocomplete="off">
+                <div class="search-wrapper">
+                    <input
+                        type="text"
+                        id="domain-input"
+                        class="search-input"
+                        placeholder="example.com"
+                        aria-label="Domain to scan"
+                        spellcheck="false"
+                        autocorrect="off"
+                        autocapitalize="off"
+                    >
+                    <button type="submit" class="search-btn" id="scan-btn">
+                        <span class="btn-text">Scan</span>
+                        <span class="btn-spinner" aria-hidden="true"></span>
+                    </button>
+                </div>
+            </form>
+
+            <p class="hero-checks">
+                Checks for: <code>adprotocols.txt</code> <code>ads.txt</code> <code>sellers.json</code> <code>app-ads.txt</code> <code>adagents.json</code> and more
+            </p>
+        </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section class="results-section" id="results-section" hidden>
+        <div class="container">
+
+            <!-- Error state -->
+            <div class="results-error" id="results-error" hidden>
+                <div class="error-card">
+                    <div class="error-icon">!</div>
+                    <h3 class="error-title" id="error-title">Scan failed</h3>
+                    <p class="error-message" id="error-message"></p>
+                    <button class="error-retry" id="error-retry">Try again</button>
+                </div>
+            </div>
+
+            <!-- Success state -->
+            <div class="results-content" id="results-content" hidden>
+
+                <!-- Domain header -->
+                <div class="results-header">
+                    <div class="results-domain-row">
+                        <h2 class="results-domain" id="results-domain"></h2>
+                        <span class="results-reachable" id="results-reachable"></span>
+                    </div>
+                    <div class="results-entity" id="results-entity"></div>
+                </div>
+
+                <!-- Summary stats -->
+                <div class="results-stats" id="results-stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-protocols">0</div>
+                        <div class="stat-label">Protocols</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-entity-type">--</div>
+                        <div class="stat-label">Entity Type</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-seller-id">--</div>
+                        <div class="stat-label">Seller ID</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-scan-time">--</div>
+                        <div class="stat-label">Scan Time</div>
+                    </div>
+                </div>
+
+                <!-- File checks -->
+                <h3 class="section-label">File Checks</h3>
+                <div class="checks-grid" id="checks-grid"></div>
+
+                <!-- Protocol cards -->
+                <h3 class="section-label">Supported Protocols</h3>
+                <div class="protocol-grid" id="protocol-grid"></div>
+
+                <!-- No protocols message -->
+                <div class="no-protocols" id="no-protocols" hidden>
+                    <p>No <code>adprotocols.txt</code> file found for this domain.</p>
+                    <p><a href="#how-to">Learn how to add one</a></p>
+                </div>
+
+                <!-- Raw file -->
+                <details class="raw-file-section" id="raw-file-section">
+                    <summary class="raw-file-toggle">View raw adprotocols.txt</summary>
+                    <pre class="raw-file-content"><code id="raw-file-content">Not available</code></pre>
+                </details>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- WHAT IS ADPROTOCOLS.TXT -->
+    <section class="info-section" id="what-is">
+        <div class="container">
+            <h2 class="info-title">What is adprotocols.txt?</h2>
+            <p class="info-lead">
+                A simple, machine-readable file that declares which advertising protocols a domain supports.
+                Like <code>ads.txt</code> &mdash; but for protocol capabilities.
+            </p>
+
+            <div class="info-grid">
+                <div class="info-text">
+                    <p>
+                        The advertising ecosystem runs on dozens of protocols &mdash; ads.txt, sellers.json, OpenRTB,
+                        prebid, VAST, and more. But there is no single place to discover which protocols a given
+                        domain actually supports.
+                    </p>
+                    <p>
+                        <strong>adprotocols.txt</strong> solves this. A domain hosts a simple text file at
+                        <code>/.well-known/adprotocols.txt</code> that lists every advertising protocol it
+                        implements, its role, version, and status.
+                    </p>
+                    <p>
+                        Scanners, crawlers, SSPs, DSPs, and ad verification tools can read this file to
+                        instantly understand a domain's advertising capabilities without guesswork.
+                    </p>
+                    <p>
+                        <a href="https://github.com/anthropics/advertisingprotocols/blob/main/SPEC.md" target="_blank" rel="noopener">Read the full specification &rarr;</a>
+                    </p>
+                </div>
+                <div class="info-example">
+                    <div class="code-header">
+                        <span>/.well-known/adprotocols.txt</span>
+                    </div>
+                    <pre class="code-block"><code># adprotocols.txt v1.0
+# Entity: Example Publisher Inc.
+# Type: publisher
+# Contact: adops@example.com
+
+adcp 1.0 seller https://ssp.example.com/openrtb active
+ads_txt 1.0 publisher _ active
+sellers_json 1.0 publisher _ active
+app_ads_txt 1.0 publisher _ active
+openrtb 2.6 seller https://ssp.example.com/bid active
+prebid 8.0 publisher https://example.com/prebid.js active
+vast 4.2 publisher _ testing
+adagents 1.0 publisher _ planned</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW TO ADD SUPPORT -->
+    <section class="how-to-section" id="how-to">
+        <div class="container">
+            <h2 class="info-title">How to add support</h2>
+            <p class="info-lead">Three steps to declare your advertising protocol support.</p>
+
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3 class="step-title">Create your adprotocols.txt file</h3>
+                    <p>Use the builder below or write it manually. List every advertising protocol your domain supports, along with version, role, endpoint, and status.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3 class="step-title">Host it at /.well-known/adprotocols.txt</h3>
+                    <p>Place the file on your web server so it is publicly accessible at <code>https://yourdomain.com/.well-known/adprotocols.txt</code>. Serve it as <code>text/plain</code>.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3 class="step-title">Scan your domain to verify</h3>
+                    <p>Come back here and scan your domain. We will confirm your file is valid, reachable, and correctly formatted.</p>
+                </div>
+            </div>
+
+            <!-- Builder -->
+            <div class="builder" id="builder">
+                <h3 class="builder-title">Interactive Builder</h3>
+                <p class="builder-desc">Fill in the fields below to generate your adprotocols.txt file.</p>
+
+                <div class="builder-form">
+                    <div class="builder-row">
+                        <div class="builder-field">
+                            <label for="builder-entity">Entity Name</label>
+                            <input type="text" id="builder-entity" placeholder="Your Company Inc.">
+                        </div>
+                        <div class="builder-field">
+                            <label for="builder-type">Entity Type</label>
+                            <select id="builder-type">
+                                <option value="publisher">Publisher</option>
+                                <option value="advertiser">Advertiser</option>
+                                <option value="intermediary">Intermediary</option>
+                                <option value="vendor">Vendor</option>
+                            </select>
+                        </div>
+                        <div class="builder-field">
+                            <label for="builder-contact">Contact Email</label>
+                            <input type="email" id="builder-contact" placeholder="adops@example.com">
+                        </div>
+                    </div>
+
+                    <h4 class="builder-protocols-title">Protocols</h4>
+                    <div class="builder-protocols" id="builder-protocols">
+                        <div class="builder-protocol-row" data-index="0">
+                            <select class="bp-protocol">
+                                <option value="">Select protocol...</option>
+                                <option value="adcp">adcp</option>
+                                <option value="ads_txt">ads_txt</option>
+                                <option value="sellers_json">sellers_json</option>
+                                <option value="app_ads_txt">app_ads_txt</option>
+                                <option value="openrtb">openrtb</option>
+                                <option value="prebid">prebid</option>
+                                <option value="vast">vast</option>
+                                <option value="vmap">vmap</option>
+                                <option value="omsdk">omsdk</option>
+                                <option value="uid2">uid2</option>
+                                <option value="topics_api">topics_api</option>
+                                <option value="attribution_reporting">attribution_reporting</option>
+                                <option value="adagents">adagents</option>
+                                <option value="schain">schain</option>
+                            </select>
+                            <input type="text" class="bp-version" placeholder="1.0">
+                            <select class="bp-role">
+                                <option value="publisher">publisher</option>
+                                <option value="seller">seller</option>
+                                <option value="buyer">buyer</option>
+                                <option value="intermediary">intermediary</option>
+                                <option value="vendor">vendor</option>
+                            </select>
+                            <input type="text" class="bp-endpoint" placeholder="https://... or _">
+                            <select class="bp-status">
+                                <option value="active">active</option>
+                                <option value="testing">testing</option>
+                                <option value="planned">planned</option>
+                                <option value="deprecated">deprecated</option>
+                            </select>
+                            <button type="button" class="bp-remove" title="Remove">&times;</button>
+                        </div>
+                    </div>
+                    <button type="button" class="builder-add-btn" id="builder-add-btn">+ Add protocol</button>
+                </div>
+
+                <div class="builder-output-wrapper">
+                    <div class="code-header">
+                        <span>Generated adprotocols.txt</span>
+                        <button type="button" class="copy-btn" id="builder-copy-btn">Copy</button>
+                    </div>
+                    <pre class="code-block builder-output" id="builder-output"><code id="builder-output-code"># Fill in the fields above to generate your file</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROTOCOL DIRECTORY -->
+    <section class="directory-section" id="directory">
+        <div class="container">
+            <h2 class="info-title">Protocol Directory</h2>
+            <p class="info-lead">All known advertising protocols that adprotocols.txt can declare.</p>
+
+            <div class="directory-grid" id="directory-grid">
+
+                <div class="directory-card">
+                    <h4 class="dc-name">adcp</h4>
+                    <div class="dc-maintainer">AgenticAdvertising.org</div>
+                    <p class="dc-desc">Agentic Digital Commerce Protocol. Enables AI agents to discover, negotiate, and transact advertising inventory programmatically.</p>
+                </div>
+
+                <div class="directory-card">
+                    <h4 class="dc-name">ads_txt</h4>
+                    <div class="dc-maintainer">IAB Tech Lab</div>
+                    <p class="dc-desc">Authorized Digital Sellers. Declares which companies are authorized to sell a publisher's digital advertising inventory.</p>
+                </div>
+
+                <div class="directory-card">
+                    <h4 class="dc-name">sellers_json</h4>
+                    <div class="dc-maintainer">IAB Tech Lab</div>
+                    <p class="dc-desc">Provides transparency into the entities involved in programmatic advertising transactions and the relationships between them.</p>
+                </div>
+
+                <div class="directory-card">
+                    <h4 class="dc-name">app_ads_txt</h4>
+                    <div class="dc-maintainer">IAB Tech Lab</div>
+                    <p class="dc-desc">App version of ads.txt. Allows mobile app developers to declare authorized sellers of their in-app advertising inventory.</p>
+                </div>
+
+                <div class="directory-card">
+                    <h4 class="dc-name">openrtb</h4>
+                    <div class="dc-maintainer">IAB Tech Lab</div>
+                    <p class="dc-desc">Open Real-Time Bidding protocol. The industry standard for programmatic real-time bidding on advertising impressions.</p>
+                </div>
+
+                <div class="directory-card">
+                    <h4 class="dc-name">prebid</h4>
+                    <div class="dc-maintainer">Prebid.org</div>
+                    <p class="dc-desc">Open-source header bidding solution. Enables publishers to run simultaneous auctions across multiple demand sources.</p>
+                </div>
+
+                <div class="directory-card">
+                    <h4 class="dc-name">vast</h4>
+                    <div class="dc-maintainer">IAB Tech Lab</div>
+                    <p class="dc-desc">Video Ad Serving Template. Standard XML schema for serving video ads across players and platforms.</p>
+                </div>
+
+                <div class="directory-card">
+                    <h4 class="dc-name">vmap</h4>
+                    <div class="dc-maintainer">IAB Tech Lab</div>
+                    <p class="dc-desc">Video Multiple Ad Playlist. Describes the ad breaks within video content, including timing and ad sources.</p>
+                </div>
+
+                <div class="directory-card">
+                    <h4 class="dc-name">omsdk</h4>
+                    <div class="dc-maintainer">IAB Tech Lab</div>
+                    <p class="dc-desc">Open Measurement SDK. Provides standardized viewability and verification measurement for mobile and web ads.</p>
+                </div>
+
+                <div class="directory-card">
+                    <h4 class="dc-name">uid2</h4>
+                    <div class="dc-maintainer">The Trade Desk</div>
+                    <p class="dc-desc">Unified ID 2.0. Open-source, privacy-focused identity framework for advertising without third-party cookies.</p>
+                </div>
+
+                <div class="directory-card">
+                    <h4 class="dc-name">topics_api</h4>
+                    <div class="dc-maintainer">Google</div>
+                    <p class="dc-desc">Privacy Sandbox Topics API. Enables interest-based advertising without tracking individual users across sites.</p>
+                </div>
+
+                <div class="directory-card">
+                    <h4 class="dc-name">attribution_reporting</h4>
+                    <div class="dc-maintainer">Google</div>
+                    <p class="dc-desc">Privacy Sandbox Attribution Reporting API. Measures ad conversions without cross-site tracking or third-party cookies.</p>
+                </div>
+
+                <div class="directory-card">
+                    <h4 class="dc-name">adagents</h4>
+                    <div class="dc-maintainer">AgenticAdvertising.org</div>
+                    <p class="dc-desc">Ad Agents declaration file. Specifies which AI agents are authorized to act on behalf of a domain for advertising transactions.</p>
+                </div>
+
+                <div class="directory-card">
+                    <h4 class="dc-name">schain</h4>
+                    <div class="dc-maintainer">IAB Tech Lab</div>
+                    <p class="dc-desc">Supply Chain Object (SupplyChain). Provides full transparency of the chain of entities involved in a bid request.</p>
+                </div>
+
+                <div class="directory-card">
+                    <h4 class="dc-name">ads_cert</h4>
+                    <div class="dc-maintainer">IAB Tech Lab</div>
+                    <p class="dc-desc">Authenticated Digital Supply. Cryptographic signing of bid requests to verify the authenticity of ad inventory.</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h4 class="footer-heading">advertisingprotocols.com</h4>
+                    <p class="footer-text">The universal protocol checker for advertising technology. Scan any domain to see what adtech protocols it supports.</p>
+                </div>
+                <div class="footer-col">
+                    <h4 class="footer-heading">Resources</h4>
+                    <ul class="footer-links">
+                        <li><a href="https://github.com/anthropics/advertisingprotocols/blob/main/SPEC.md" target="_blank" rel="noopener">adprotocols.txt Specification</a></li>
+                        <li><a href="https://github.com/anthropics/advertisingprotocols" target="_blank" rel="noopener">GitHub Repository</a></li>
+                        <li><a href="https://openadtrace.com" target="_blank" rel="noopener">OpenAdTrace</a></li>
+                        <li><a href="https://agenticadvertising.org" target="_blank" rel="noopener">AgenticAdvertising.org</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4 class="footer-heading">Related Standards</h4>
+                    <ul class="footer-links">
+                        <li><a href="https://iabtechlab.com/ads-txt/" target="_blank" rel="noopener">ads.txt (IAB Tech Lab)</a></li>
+                        <li><a href="https://iabtechlab.com/sellers-json/" target="_blank" rel="noopener">sellers.json (IAB Tech Lab)</a></li>
+                        <li><a href="https://iabtechlab.com/standards/openrtb/" target="_blank" rel="noopener">OpenRTB (IAB Tech Lab)</a></li>
+                        <li><a href="https://prebid.org" target="_blank" rel="noopener">Prebid.org</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>A project of <strong>advertisingprotocols.com</strong> &mdash; Open source under the MIT License.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
