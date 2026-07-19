@@ -62,6 +62,19 @@ python run.py
 # Open http://localhost:5000
 ```
 
+## Latest News & Updates
+
+Stay up to date with the latest advertising protocol news, standards updates, and platform API developments.
+
+**[View Latest News](NEWS.md)** - Updated 2026-07-19
+
+Recent highlights:
+- TikTok launches MCP server for AI agent campaign management (May 2026)
+- Meta's one-click Conversions API now live (July 2026)
+- IAB announces SupplyChain v1.1 transparency upgrade (2026)
+- Google eliminates Privacy Sandbox (2026)
+- Amazon Marketing Cloud extends lookback to 25 months (Nov 2025)
+
 ## API
 
 ```bash
